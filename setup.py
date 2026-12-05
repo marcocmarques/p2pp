@@ -10,14 +10,18 @@ import sys
 
 if sys.platform == "darwin":
     from setuptools import setup
+    import version
 
     APP = ['P2PP.py']
     DATA_FILES = ['p2pp.ui', 'p2ppconf.ui', "SendError.ui", "p3browser.ui"]
-    OPTIONS = {'argv_emulation': True,
+    OPTIONS = {'argv_emulation': False,  # PrusaSlicer calls the binary with the file as argv; emulation hangs on arm64
                "iconfile": "icons/icon.icns",
-               #"includes": ['PyQt5._qt'],
-               "includes": ['PyQt5.QtWidgets','PyQt5.QtGui', 'PyQt5.Qt', 'PyQt5', 'PyQt5.QtCore'],
-               "excludes": ["tkinter"]
+               "includes": ['PyQt5.QtWidgets', 'PyQt5.QtGui', 'PyQt5', 'PyQt5.QtCore', 'PyQt5.QtWebEngineWidgets'],
+               "excludes": ["tkinter"],
+               "plist": {"CFBundleName": "P2PP",
+                         "CFBundleIdentifier": "be.pandora.p2pp",
+                         "CFBundleShortVersionString": version.Version,
+                         "CFBundleVersion": version.Version}
                }
 
     setup(
