@@ -47,7 +47,7 @@ def folder(suffix=None):
 
 def scriptname():
     if sys.platform == 'darwin':
-        return "open -W -a P2PP.app --args"
+        return "/Applications/P2PP.app/Contents/MacOS/P2PP"
     else:
         return "{}\\p2pp.exe".format(os.path.dirname(sys.argv[0]).replace(" ", "! "))
 

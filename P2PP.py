@@ -57,7 +57,7 @@ if len(sys.argv) == 1:
         gui.app.sync()
 
         if platformD == 'Darwin':
-            gui.create_logitem("<b>open -W -a P2PP.app --args<b>", "red")
+            gui.create_logitem("<b>/Applications/P2PP.app/Contents/MacOS/P2PP</b>", "red")
 
         if platformD == 'linux':
             pathname = os.path.dirname(sys.argv[0])

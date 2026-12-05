@@ -225,31 +225,43 @@ def find_alternative_tower():
     v.wipe_tower_info_maxy = v.wipe_tower_posy
     v.wipe_tower_info_miny = v.wipe_tower_posy
 
-    if v.wipe_tower_posx and v.wipe_tower_posy:
-        state = 0
-        for i in range(len(v.input_gcode)):
-            line = v.input_gcode[i]
-            if line.startswith(";"):
-                if line.startswith(";TYPE:Wipe tower"):
-                    state = 1
-                    continue
-                if state == 1 and line.startswith(";TYPE"):
+    seeded = bool(v.wipe_tower_posx and v.wipe_tower_posy)
+    last_x = last_y = None
+    state = 0
+    for i in range(len(v.input_gcode)):
+        line = v.input_gcode[i]
+        if line.startswith(";"):
+            if line.startswith(";TYPE:Wipe tower"):
+                state = 1
+                continue
+            if state == 1 and line.startswith(";TYPE"):
+                if seeded:
                     check_tower_update(False)
                     purgetower.purge_create_layers(v.wipe_tower_info_minx, v.wipe_tower_info_miny, v.wipe_tower_xsize,
                                                    v.wipe_tower_ysize)
                     gui.create_logitem("Tower detected from ({}, {}) to ({}, {})".format(
                         v.wipe_tower_info_minx, v.wipe_tower_info_miny, v.wipe_tower_info_maxx, v.wipe_tower_info_maxy
                     ))
-                    break
-            if state == 1:
-                gc = gcode.create_command(line)
-                if gc[gcode.EXTRUDE]:
-                    if gc[gcode.X] is not None:
-                        v.wipe_tower_info_maxx = max(v.wipe_tower_info_maxx, gc[gcode.X] + 6 * v.extrusion_width)
-                        v.wipe_tower_info_minx = min(v.wipe_tower_info_minx, gc[gcode.X] - 6 * v.extrusion_width)
-                    if gc[gcode.Y] is not None:
-                        v.wipe_tower_info_maxy = max(v.wipe_tower_info_maxy, gc[gcode.Y] + 6 * v.extrusion_width)
-                        v.wipe_tower_info_miny = min(v.wipe_tower_info_miny, gc[gcode.Y] - 6 * v.extrusion_width)
+                break
+        if state == 1:
+            gc = gcode.create_command(line)
+            if not seeded:
+                # PS 2.9+ no longer writes wipe_tower_x/y to the G-code: seed the tower box from its first extrusion,
+                # using the last known X/Y because PS often moves on one axis only
+                last_x = gc[gcode.X] if gc[gcode.X] is not None else last_x
+                last_y = gc[gcode.Y] if gc[gcode.Y] is not None else last_y
+                if not (gc[gcode.EXTRUDE] and last_x is not None and last_y is not None):
+                    continue
+                v.wipe_tower_posx = v.wipe_tower_info_minx = v.wipe_tower_info_maxx = last_x
+                v.wipe_tower_posy = v.wipe_tower_info_miny = v.wipe_tower_info_maxy = last_y
+                seeded = True
+            if gc[gcode.EXTRUDE]:
+                if gc[gcode.X] is not None:
+                    v.wipe_tower_info_maxx = max(v.wipe_tower_info_maxx, gc[gcode.X] + 6 * v.extrusion_width)
+                    v.wipe_tower_info_minx = min(v.wipe_tower_info_minx, gc[gcode.X] - 6 * v.extrusion_width)
+                if gc[gcode.Y] is not None:
+                    v.wipe_tower_info_maxy = max(v.wipe_tower_info_maxy, gc[gcode.Y] + 6 * v.extrusion_width)
+                    v.wipe_tower_info_miny = min(v.wipe_tower_info_miny, gc[gcode.Y] - 6 * v.extrusion_width)
 
 
 # SECTION First Pass
